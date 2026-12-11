@@ -1,0 +1,290 @@
+<title>Dome Hub Workshop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: settings column on the left, 3D drawing board above its data sheets on the right. Stacks on phones. */
+:root {
+  --bg: #e9edf1; --panel: #ffffff; --ink: #16222e; --muted: #5a6a7a; --line: #cfd7df;
+  --accent: #1d5cb8; --accent-ink: #ffffff; --measure: #d2600a; --node: #2b3947;
+  --hubpart: #b9c4cf; --hubedge: #3b4a59; --stage: #f6f8fa; --grid: #dfe5eb; --bad: #b3261e; --warn: #8a5a00;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --num: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1319; --panel: #151d26; --ink: #e5ecf3; --muted: #93a3b3; --line: #29353f;
+  --accent: #6ba5f5; --accent-ink: #08111d; --measure: #ff9d3f; --node: #cdd8e3;
+  --hubpart: #8d9cac; --hubedge: #d5dee8; --stage: #101821; --grid: #1c2733; --bad: #ff8a80; --warn: #f0c060; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1319; --panel: #151d26; --ink: #e5ecf3; --muted: #93a3b3; --line: #29353f;
+  --accent: #6ba5f5; --accent-ink: #08111d; --measure: #ff9d3f; --node: #cdd8e3;
+  --hubpart: #8d9cac; --hubedge: #d5dee8; --stage: #101821; --grid: #1c2733; --bad: #ff8a80; --warn: #f0c060; color-scheme: dark }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 var(--ui); }
+.app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; gap: 10px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+h1 { font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+#stats { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; flex: 1 1 420px; min-width: 0; }
+#stats div { display: grid; }
+#estimate { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 2px 22px; font-size: 12px; }
+#estimate p { margin: 0; }
+#estimate .note { color: var(--muted); }
+dt { color: var(--muted); font-size: 11px; }
+dd { margin: 0; font: 600 13px var(--num); font-variant-numeric: tabular-nums; }
+dd small { font: 400 11px var(--ui); color: var(--muted); }
+.work { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 10px; min-height: 0; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+#settings { overflow-y: auto; padding: 4px 12px 14px; }
+fieldset { border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 8px 0 12px; display: grid; gap: 7px; min-width: 0; }
+legend { font-weight: 700; padding: 8px 0 2px; float: left; width: 100%; }
+legend + * { clear: both; }
+button.help { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-left: 5px; padding: 0; border-radius: 50%; border: 1px solid var(--muted); background: none; color: var(--muted); font: 700 10px/1 var(--num, sans-serif); cursor: help; vertical-align: 1px; }
+button.help:hover, button.help:focus-visible { border-color: var(--accent); color: var(--accent); }
+.lt { min-width: 0; }
+#helpTip { position: fixed; z-index: 50; background: var(--node); color: #fff; font-size: 12px; line-height: 1.45; padding: 8px 10px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.25); white-space: pre-line; pointer-events: none; }
+.licence { font-size: 11px; color: var(--muted); padding: 10px 4px 18px; text-align: center; }
+.licence a { color: inherit; }
+label.f { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; gap: 8px; }
+label.f.wide { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+label.c { display: flex; gap: 6px; align-items: center; }
+input, select, button { font: inherit; color: var(--ink); }
+input[type="number"], input[type="text"], select { width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; }
+input[type="number"] { font-family: var(--num); text-align: right; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+input[type="checkbox"] { accent-color: var(--accent); margin: 0; }
+button { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+button.link { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+summary { cursor: pointer; font-weight: 700; padding: 10px 0 2px; }
+details > .inner { display: grid; gap: 7px; padding: 8px 0 12px; }
+
+.main { display: grid; grid-template-rows: minmax(0, 1.65fr) minmax(0, 1fr); gap: 10px; min-height: 0; min-width: 0; }
+#stage { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+.tools > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.tools select { width: auto; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; }
+.seg button:first-child { border-radius: 4px 0 0 4px; }
+.seg button:last-child { border-radius: 0 4px 4px 0; margin-left: -1px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.canvaswrap { position: relative; min-height: 0; background-color: var(--stage);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 28px 28px; }
+#canvasHost { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+#canvasHost canvas { display: block; }
+#tags { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.tag { position: absolute; left: 0; top: 0; white-space: nowrap; font: 11px var(--num); padding: 0 4px; border-radius: 3px; background: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--line); }
+.tag.hub { font-weight: 700; }
+.tag.key { border-color: var(--measure); color: var(--measure); font-weight: 700; }
+.tag.below { margin-top: 16px; }
+#legend { position: absolute; left: 8px; top: 8px; bottom: 8px; display: flex; flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 3px; overflow-y: auto; pointer-events: none; scrollbar-width: thin; }
+#legend button { pointer-events: auto; display: flex; align-items: center; gap: 5px; font: 11px var(--num); padding: 1px 7px; flex: none; }
+#legend button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; flex: none; }
+#viewNote { margin: 0; padding: 5px 10px; border-top: 1px solid var(--line); color: var(--muted); }
+
+#sheet { display: grid; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+.tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 7px 12px; white-space: nowrap; background: none; }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--accent); font-weight: 700; }
+#warnings p { margin: 0; padding: 4px 12px; border-bottom: 1px solid var(--line); }
+.warn { color: var(--warn); }
+.bad { color: var(--bad); }
+#panel { overflow: auto; padding: 8px 12px 16px; min-width: 0; }
+#panel h3 { font-size: 14px; margin: 8px 0 6px; }
+#panel h4 { font-size: 13px; margin: 0; }
+h3 small, h4 small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+#panel p { max-width: 72ch; margin: 6px 0; }
+.hint { color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; }
+.hubcard { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11px; vertical-align: bottom; }
+th, td { padding: 3px 12px 3px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td.wrap { white-space: normal; min-width: 160px; }
+table.num td { font-family: var(--num); font-variant-numeric: tabular-nums; font-size: 12px; }
+td.strong { font-weight: 700; color: var(--measure); }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 6px 0 10px; }
+pre { font: 11.5px/1.5 var(--num); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 10px; overflow: auto; margin: 6px 0 0; }
+code { font-family: var(--num); }
+.formula { font-family: var(--num); border: 1px dashed var(--line); padding: 5px 10px; display: inline-block; }
+.rodsheet { width: 100%; min-width: 620px; max-width: 900px; display: block; }
+.rodsheet text { fill: var(--ink); font: 11px var(--num); text-anchor: middle; }
+.rodsheet .title { font: 700 12px var(--ui); text-anchor: start; }
+.rodsheet .end { fill: var(--muted); text-anchor: start; }
+.rodsheet .last { text-anchor: end; }
+.rodsheet .rod { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: var(--accent); }
+.rodsheet .centre { stroke: var(--muted); stroke-dasharray: 9 3 2 3; }
+.rodsheet .hole { fill: var(--panel); stroke: var(--ink); stroke-width: 1.4; }
+.rodsheet .ext, .rodsheet .bar { stroke: var(--muted); }
+.rodsheet .head { fill: var(--muted); }
+.rodsheet .key text { fill: var(--measure); font-weight: 700; }
+.rodsheet .key .ext, .rodsheet .key .bar { stroke: var(--measure); }
+.rodsheet .key .head { fill: var(--measure); }
+.drawing { width: 100%; min-width: 620px; max-width: 900px; display: block; margin: 8px 0; }
+.drawing text { fill: var(--ink); font: 11px var(--num); text-anchor: middle; }
+.drawing .note { fill: var(--muted); }
+.drawing .hubshape { fill: var(--hubpart); opacity: 0.45; }
+.drawing .rod { fill: var(--accent); opacity: 0.35; stroke: var(--accent); }
+.drawing .hole { fill: var(--panel); stroke: var(--ink); stroke-width: 1.4; }
+.drawing .axis { stroke: var(--measure); stroke-dasharray: 6 4; }
+.drawing .node { fill: var(--measure); }
+.drawing .dim line { stroke: var(--muted); }
+.drawing .dim.key line { stroke: var(--measure); stroke-width: 1.5; }
+.drawing .dim.key text { fill: var(--measure); font-weight: 700; }
+#toast { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); max-width: min(520px, 92vw); background: var(--ink); color: var(--panel); padding: 8px 14px; border-radius: 6px; z-index: 20; }
+
+@media (max-width: 860px) {
+  html, body { height: auto; }
+  .app { height: auto; display: flex; flex-direction: column; }
+  .work { display: flex; flex-direction: column; }
+  .main { display: contents; }
+  #stage { order: 1; height: 520px; }
+  #settings { order: 2; overflow: visible; }
+  #sheet { order: 3; display: block; }
+  #panel { max-height: none; }
+  #legend { right: 8px; top: auto; flex-direction: row; overflow-x: auto; overflow-y: hidden; pointer-events: auto; }
+}
+</style>
+
+<div class="app">
+  <header>
+    <h1>Dome Hub Workshop</h1>
+    <dl id="stats"></dl>
+    <span>
+      <button type="button" id="topLink">Copy design link</button>
+      <button type="button" id="topScad">Save .scad</button>
+      <button type="button" id="topAll" class="primary">Save all hubs (ZIP)</button>
+    </span>
+    <div id="estimate" aria-live="polite"></div>
+  </header>
+
+  <div class="work">
+    <form id="settings" class="box" autocomplete="off">
+      <fieldset>
+        <legend>Dome</legend>
+        <label class="f wide">Source polyhedron <select id="source"></select></label>
+        <label class="f">Frequency <b id="freqOut"></b></label>
+        <input type="range" id="freq" min="1" max="12" step="1" aria-label="Frequency">
+        <label class="f">Breakdown <select id="cls"><option value="1">Class I</option><option value="2">Class II</option></select></label>
+        <label class="f">Spacing <select id="method"><option value="flat">Chord split</option><option value="arc">Equal arc</option></select></label>
+        <label class="f">Pointing up <select id="orientation"><option value="vertex">A corner</option><option value="face">A face</option><option value="edge">An edge</option></select></label>
+        <label class="f wide">Cut <select id="cut"></select></label>
+        <label class="c"><input type="checkbox" id="levelBase"> Level the base</label>
+        <label class="f">Size by <select id="sizeMode"><option value="diameter">Diameter</option><option value="rod">Longest rod</option></select></label>
+        <label class="f" id="diameterRow">Sphere Ø, mm <input type="number" id="diameter" min="100" step="100"></label>
+        <label class="f" id="longestRow">Longest rod, mm <input type="number" id="longest" min="20" step="10"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Rod and socket</legend>
+        <label class="f wide">Material <select id="preset"></select></label>
+        <label class="f">Rod outer Ø, mm <input type="number" id="rodD" min="2" step="0.1"></label>
+        <label class="f">Insert depth, mm <input type="number" id="depth" min="5" step="1"></label>
+        <label class="f">Bore clearance, mm <input type="number" id="clearance" min="0" step="0.1"></label>
+        <label class="f">End play per end <input type="number" id="endGap" min="0" step="0.1"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Hub shape</legend>
+        <label class="f">Underside <select id="underside" title="Material added under the hub so it prints on a flat face."><option value="simple">Flat (simple)</option><option value="smooth">Smooth blend</option><option value="none">None (needs supports)</option></select></label>
+        <label class="f" id="blendRow">Blend size, mm <input type="number" id="blend" min="0" max="60" step="2" title="How far the smooth surface may spread between the tubes on the bed. It stops growing when the tubes are close together (14 is usually the limit for a normal dome), so 0 means no spreading."></label>
+        <label class="f" id="slopeRow">Max overhang, ° <input type="number" id="slope" min="1" max="60" step="5" title="Steepest lean from vertical of the smooth underside. 45 prints without support, 1 gives almost upright sides."></label>
+        <label class="f" id="bedRow">Bed chamfer, mm (0 = off) <input type="number" id="bedChamfer" min="0" max="10" step="0.5" title="A 45° bevel round the bottom edge of the flat underside, so less of the hub sticks to the print bed and the first layer does not flare out. 0 leaves the underside plain and flat."></label>
+        <label class="f">Fillet radius, mm <input type="number" id="fillet" min="0" step="1"></label>
+        <label class="f">Round mouth edge, mm <input type="number" id="round" min="0" step="0.5" title="Radius on the outer edge of each socket opening."></label>
+        <label class="f">Drill point, ° (0 = flat) <input type="number" id="point" min="0" max="179" step="1" title="Cone at the bottom of each bore. 118 and 135 are common drill bits."></label>
+        <label class="f">Inside hole Ø (0 = off) <input type="number" id="centerD" min="0" step="0.5"></label>
+        <label class="f">Hole depth (0 = through) <input type="number" id="centerDepth" min="0" step="1"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Screws</legend>
+        <label class="f">Hole Ø, mm (0 = off) <input type="number" id="screwD" min="0" step="0.5"></label>
+        <label class="f">Countersink Ø (0 = off) <input type="number" id="csD" min="0" step="0.5"></label>
+        <label class="f">Screw from <select id="screwSide"><option value="out">Outside</option><option value="in">Inside (flat face)</option><option value="through">Both sides (right through)</option></select></label>
+        <label class="f">Position from <select id="screwFrom"><option value="end">Rod end</option><option value="node">Node</option></select></label>
+        <label class="f">Position, mm (0 = auto) <input type="number" id="screwPos" min="0" step="1"></label>
+        <label class="f">Pilot in rod Ø (0 = auto) <input type="number" id="pilot" min="0" step="0.5" title="Hole to drill in the rod itself. Shown on the rod drawings."></label>
+      </fieldset>
+      <details>
+        <summary>Hub details</summary>
+        <div class="inner">
+          <label class="f">Socket wall, mm <input type="number" id="wall" min="1" step="0.5"></label>
+          <label class="f">Min. between bores <input type="number" id="web" min="0.4" step="0.5"></label>
+          <label class="f">Extra setback, mm <input type="number" id="extra" min="0" step="0.5"></label>
+          <label class="c"><input type="checkbox" id="same"> Same setback on every hub</label>
+          <label class="f">Flat spot on top, mm <input type="number" id="flat" min="0" step="0.2"></label>
+          <label class="f">Mouth chamfer, mm <input type="number" id="chamfer" min="0" step="0.2"></label>
+          <label class="c"><input type="checkbox" id="labels"> Engrave hub and strut names</label>
+          <label class="f" id="labelSideRow">Names on <select id="labelSide" title="Bottom puts the names on the flat inner face, where they can be read from inside the dome. That needs the simple underside; with another underside the names stay on top."><option value="top">Top</option><option value="bottom">Bottom (flat face)</option><option value="both">Top and bottom</option></select></label>
+          <label class="f">Engraving depth, mm <input type="number" id="engrave" min="0" max="3" step="0.1" title="0 = automatic: 0.8 mm, or a third of the wall when that is thinner. It is kept clear of the far side of the wall."></label>
+          <label class="f">Facets per circle <select id="fn"><option value="32">32</option><option value="48">48</option><option value="64">64</option><option value="96">96</option></select></label>
+        </div>
+      </details>
+      <fieldset>
+        <legend>Rod stock</legend>
+        <label class="f">Bar length, mm <input type="number" id="stock" min="50" step="100"></label>
+        <label class="f">Saw kerf, mm <input type="number" id="kerf" min="0" step="0.5"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Print estimate</legend>
+        <label class="f">Print speed, mm³/s <input type="number" id="speed" min="1" max="100" step="1" title="How much plastic your printer lays down per second, on average. 10 is a normal figure."></label>
+        <label class="f">Plastic, % of solid <input type="number" id="share" min="5" max="100" step="5" title="How much of the hub's solid volume is really plastic (walls, top and bottom, and infill). Around 40 for 3 walls and 15 % infill; 100 for a solid print."></label>
+      </fieldset>
+      <fieldset>
+        <legend>Design link</legend>
+        <label class="f wide">This design <input type="text" id="linkOut" readonly></label>
+        <button type="button" id="copyLink">Copy link</button>
+        <label class="f wide">Open another <input type="text" id="linkIn" placeholder="Paste a link or code" spellcheck="false"></label>
+        <button type="button" id="loadLink">Load</button>
+      </fieldset>
+      <p><button type="button" id="reset">Reset to defaults</button></p>
+      <p class="licence">Dome Hub Workshop, © 2026 Mira Sonnet. Free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero GPL v3 or later</a>: you may use, change and share it, and anyone who gets or uses a changed version, also as an online service, must be given its source code.<!--SOURCE--></p>
+    </form>
+
+    <div class="main">
+      <section id="stage" class="box" aria-label="3D view">
+        <div class="tools">
+          <span class="seg"><button type="button" id="viewDome" aria-pressed="true">Dome</button><button type="button" id="viewHub" aria-pressed="false">Hub part</button></span>
+          <div id="domeTools">
+            <label>Colour by <select id="colorBy"><option value="length">strut length</option><option value="angle">face angle</option><option value="face">face shape</option></select></label>
+            <label class="c"><input type="checkbox" id="showFaces"> Faces</label>
+            <label class="c"><input type="checkbox" id="showNames"> Names</label>
+            <label class="c"><input type="checkbox" id="realHubs"> True hubs and rods</label>
+            <button type="button" id="closeUp" aria-pressed="false">Close-up</button>
+          </div>
+          <div id="hubTools" hidden>
+            <label class="c"><input type="checkbox" id="showRods" checked> Rods</label>
+            <label class="c"><input type="checkbox" id="showDims" checked> Dimensions</label>
+            <label class="c"><input type="checkbox" id="section"> Cut open</label>
+            <label class="c"><input type="checkbox" id="fromInside"> From inside</label>
+            <label>at <select id="socket"></select></label>
+            <button type="button" id="dlHub">Save STL</button>
+          </div>
+        </div>
+        <div class="canvaswrap">
+          <div id="canvasHost"></div>
+          <div id="tags"></div>
+          <div id="legend"></div>
+        </div>
+        <p id="viewNote"></p>
+      </section>
+
+      <section id="sheet" class="box">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="selection">Selected</button>
+          <button type="button" role="tab" data-tab="cuts">Cut list</button>
+          <button type="button" role="tab" data-tab="angles">Face angles</button>
+          <button type="button" role="tab" data-tab="hubs">Hubs</button>
+          <button type="button" role="tab" data-tab="scad">OpenSCAD</button>
+          <button type="button" role="tab" data-tab="help">How it works</button>
+        </div>
+        <div id="warnings" aria-live="polite"></div>
+        <div id="panel"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" hidden></div>

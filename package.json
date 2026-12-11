@@ -1,0 +1,22 @@
+{
+  "name": "dome-hub-workshop",
+  "version": "1.4.0",
+  "description": "Geodesic dome calculator in the browser, with parametric 3D-printable hubs and an OpenSCAD export",
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/verify.mjs",
+    "test:scad": "node test/scadcheck.mjs",
+    "test:manual": "node test/manual.mjs",
+    "test:browser": "node build.mjs && node test/browser.mjs"
+  },
+  "dependencies": {
+    "manifold-3d": "^3.5.5",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.63.0"
+  }
+}
