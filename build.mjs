@@ -43,4 +43,6 @@ fs.writeFileSync('build/artifact.html', wrap(shareBase));
 const cut = body.indexOf('<div class="app">');
 fs.writeFileSync('dist/dome-hub-workshop.html',
   `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<style>[hidden]{display:none!important}</style>\n${body.slice(0, cut)}</head>\n<body>\n${body.slice(cut)}</body>\n</html>\n`);
+// GitHub Pages serves index.html directly.
+fs.writeFileSync('index.html', fs.readFileSync('dist/dome-hub-workshop.html', 'utf8'));
 console.log('built dist/dome-hub-workshop.html', (body.length / 1e6).toFixed(2), 'MB');

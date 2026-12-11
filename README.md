@@ -6,6 +6,9 @@ for round rod.
 **Use it:** download [`dist/dome-hub-workshop.html`](dist/dome-hub-workshop.html) and open it
 in a browser. It is one file, works offline and sends nothing anywhere.
 
+The live GitHub Pages version is available at
+<https://git67-67.github.io/geodesic-dome-generator/>.
+
 ![The dome view](docs/dome.png)
 
 ## What it does
